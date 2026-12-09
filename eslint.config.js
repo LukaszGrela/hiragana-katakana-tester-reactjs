@@ -1,6 +1,6 @@
 import js from "@eslint/js";
 import globals from "globals";
-import react from "eslint-plugin-react";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
@@ -26,20 +26,24 @@ export default tseslint.config(
       "no-alert": "error",
     },
   },
+  // Reguły @typescript-eslint/recommended dla .ts/.tsx.
+  tseslint.configs.recommended,
+  // Reguły @eslint-react: react-x, react-dom, react-jsx, hooks-extra,
+  // naming-convention, web-api. Zestaw type-checked (66 reguł).
+  eslintReact.configs["recommended-type-checked"],
   {
     name: "app/react",
     files: ["**/*.{js,jsx,ts,tsx}"],
     plugins: {
-      react,
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
     },
-    settings: { react: { version: "detect" } },
     rules: {
-      ...react.configs.recommended.rules,
-      ...react.configs["jsx-runtime"].rules,
-      // React 19 + hooki: propsy są już opisane typami TS.
-      "react/prop-types": "off",
+      // Hooki mają jednego właściciela: eslint-plugin-react-hooks. Zestaw
+      // @eslint-react ma własne `rules-of-hooks` i `exhaustive-deps`, więc jego
+      // odpowiedniki wyłączamy, żeby nie dublować raportów.
+      "@eslint-react/rules-of-hooks": "off",
+      "@eslint-react/exhaustive-deps": "off",
       // Ostrzeżenia są bezużyteczne przy `lint --max-warnings 0` — od razu błąd.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
@@ -47,10 +51,11 @@ export default tseslint.config(
         "error",
         { allowConstantExport: true },
       ],
+      // Zastępuje react/no-unknown-property, ale nie jest włączone w
+      // `recommended-type-checked` — dlatego włączamy je jawnie.
+      "@eslint-react/dom-no-unknown-property": "error",
     },
   },
-  // Reguły @typescript-eslint/recommended dla .ts/.tsx.
-  tseslint.configs.recommended,
   {
     // Pliki TypeScript — dodawane stopniowo obok istniejących .js/.jsx.
     name: "app/typescript",

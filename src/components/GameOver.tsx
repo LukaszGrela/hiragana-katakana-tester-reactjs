@@ -31,10 +31,9 @@ const GameOver = ({ data }: TGameOverProps) => {
   let incorrectList: ReactElement[] | null = null;
   if (incorrect && incorrect.length > 0) {
     // generate list
-    incorrectList = incorrect.map((item, index) => {
-      console.log(index, item);
+    incorrectList = incorrect.map((item) => {
       return (
-        <li key={index}>
+        <li key={`${item.question}-${item.userAnswer.answer ?? ""}`}>
           <span className="go-question">{item.question}</span>
           <span className="go-your-answer-label">
             Your answer:{" "}

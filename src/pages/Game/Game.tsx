@@ -269,12 +269,12 @@ class Game extends Component<TGameProps, TGameState> {
         isCorrect: true,
       };
       this.answeredList.push(copy as TAnsweredQuestion);
-      this.setState({
-        score: this.state.score + 1,
+      this.setState((prev) => ({
+        score: prev.score + 1,
         correct: true,
         selectedBtnId: btnId,
         showPopup: true,
-      });
+      }));
     } else {
       copy.userAnswer = {
         isCorrect: false,

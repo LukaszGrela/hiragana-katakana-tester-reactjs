@@ -16,7 +16,7 @@ App to test Hiragana/Katakana syllabary, written in React + TypeScript.
 | Routing          | React Router 7 (`Routes` / `Route element`)                                |
 | Helpers          | `react-responsive`, `bowser`                                               |
 | Tests            | Vitest 5, jsdom, Testing Library, MSW 3                                    |
-| Quality          | ESLint 9 (flat config) + `typescript-eslint`, `oxfmt`                      |
+| Quality          | ESLint 10 (flat config) + `typescript-eslint`, `@eslint-react`, `oxfmt`    |
 
 ## Requirements
 
