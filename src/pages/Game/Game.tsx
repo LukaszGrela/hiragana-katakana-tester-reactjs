@@ -311,6 +311,8 @@ class Game extends Component<TGameProps, TGameState> {
           <div className="card">
             <div className="question">{current.question}</div>
             <div className="progress bl">{index + 1 + " / " + length}</div>
+            {/* Pasek postępu wyłączony — zostawiony na wypadek powrotu do niego. */}
+            {/* eslint-disable-next-line no-constant-binary-expression */}
             {false && (
               <div className="progress-bar bl-edge">
                 <div
