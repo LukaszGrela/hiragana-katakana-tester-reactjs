@@ -98,6 +98,22 @@ class Game extends Component<TGameProps, TGameState> {
       distractors = shuffle(distractors);
 
       const distractorsCopy = distractors.concat();
+      const drawDistractors = (correct: string) => {
+        const chosen: string[] = [];
+        const eligible = (answer: string) =>
+          answer !== correct && !chosen.includes(answer);
+
+        while (chosen.length < 4) {
+          let index = distractors.findIndex(eligible);
+          if (index === -1) {
+            distractors = shuffle(distractorsCopy.slice());
+            index = distractors.findIndex(eligible);
+            if (index === -1) break;
+          }
+          chosen.push(distractors.splice(index, 1)[0]);
+        }
+        return chosen;
+      };
 
       const questions: TQuestion[] = [];
       data.forEach((item) => {
@@ -108,63 +124,28 @@ class Game extends Component<TGameProps, TGameState> {
 
         if (selection.indexOf(item.id) !== -1) {
           let question: TQuestion;
-          let chosenDistractors: string[] = [];
 
           if (whatToTest === 1) {
             // test kana
             item.source[romajiLabel].forEach((element, index) => {
-              chosenDistractors = [];
-              while (chosenDistractors.length < 4) {
-                if (distractors.length === 0) {
-                  distractors = distractorsCopy.concat();
-                  distractors = shuffle(distractors);
-                }
-                if (distractors[0] !== element) {
-                  chosenDistractors.push(distractors.shift() as string);
-                } else {
-                  // Oryginalna implementacja wkładała wynik splice() (tablicę)
-                  // jako jeden element — zachowane 1:1, stąd rzutowanie.
-                  chosenDistractors.push(
-                    distractors.splice(1, 1) as unknown as string,
-                  );
-                }
-              }
-
               question = {
                 // correct/distractors from romaji
                 correct: element,
                 // question from syllabary
                 question: item.source[syllabaryChosen][index],
-                distractors: chosenDistractors,
+                distractors: drawDistractors(element),
               };
               questions.push(question);
             });
           } else {
             // test romaji
             item.source[syllabaryChosen].forEach((element, index) => {
-              chosenDistractors = [];
-              while (chosenDistractors.length < 4) {
-                if (distractors.length === 0) {
-                  distractors = distractorsCopy.concat();
-                  distractors = shuffle(distractors);
-                }
-                if (distractors[0] !== element) {
-                  chosenDistractors.push(distractors.shift() as string);
-                } else {
-                  // Oryginalna implementacja wkładała wynik splice() (tablicę)
-                  // jako jeden element — zachowane 1:1, stąd rzutowanie.
-                  chosenDistractors.push(
-                    distractors.splice(1, 1) as unknown as string,
-                  );
-                }
-              }
-
               question = {
                 // correct/distractors from kana
                 correct: element,
                 // question from romaji
                 question: item.source[romajiLabel][index],
-                distractors: chosenDistractors,
+                distractors: drawDistractors(element),
               };
               questions.push(question);
             });
