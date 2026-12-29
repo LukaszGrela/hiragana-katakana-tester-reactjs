@@ -121,6 +121,31 @@ describe("Game page", () => {
     expect(container.querySelector(".next-question-button")).toBeNull();
   });
 
+  it.each([
+    { writing: 0, random: 0.5 },
+    { writing: 1, random: 0.3 },
+  ])(
+    "keeps five distinct, non-empty answers across refills (writing $writing)",
+    ({ writing, random }) => {
+      vi.mocked(Math.random).mockReturnValue(random);
+      const { container } = renderGame({ selection: ["all"], writing });
+
+      const count = gameSeriesFixture.flatMap((s) => s.source.romaji).length;
+      for (let i = 0; i < count; i += 1) {
+        const buttons = answerButtons(container);
+        const labels = buttons.map((button) => button.textContent.trim());
+
+        expect(labels).not.toContain("");
+        expect(new Set(labels).size).toBe(5);
+
+        fireEvent.click(buttons[0]);
+        fireEvent.click(
+          container.querySelector(".next-question-button") as Element,
+        );
+      }
+    },
+  );
+
   it("counts a correct answer and offers the next question", () => {
     const { container } = renderGame();
 
